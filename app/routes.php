@@ -97,6 +97,24 @@ function dispatch(string $r, string $method): void
             }
             render('invite', ['inv' => $inv, 'err' => $err, 'old' => $old, 'token' => $token], 'layout_min');
 
+        case 'access': // lien de connexion envoyé par la tutrice (compte existant)
+            require APP_ROOT . '/app/invitations.php';
+            $token = (string)($_GET['token'] ?? '');
+            $acc = find_login_link($token);
+            if (!$acc) render('error', ['msg' => "Ce lien de connexion n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à votre tutrice."], 'layout_min');
+            $err = null;
+            if ($isPost) {
+                $pw = (string)($_POST['password'] ?? '');
+                $err = validate_password($pw);
+                if (!$err && $pw !== ($_POST['password2'] ?? '')) $err = 'Les deux mots de passe ne correspondent pas.';
+                if (!$err) {
+                    use_login_link($acc, $pw);
+                    flash($acc['role'] === 'student' ? "C'est bon, tu es connecté·e avec ton nouveau mot de passe !" : 'Vous êtes connecté·e avec votre nouveau mot de passe.');
+                    redirect('home');
+                }
+            }
+            render('access', ['acc' => $acc, 'err' => $err, 'token' => $token], 'layout_min');
+
         case 'test':
             if (!$isPost) redirect('home');
             handle_test_action(require_login());

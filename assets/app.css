@@ -1875,3 +1875,11 @@ a.sc-d{text-decoration:none;color:inherit}a.sc-d:hover{outline:2px solid var(--a
 }
 /* Parent (ordinateur) : la colonne de gauche présente déjà la tutrice, pas de bandeau en double au-dessus du fil */
 @media (min-width:821px){body.page-p_messages .chat-top>.chat-head{display:none}}
+/* Lien de connexion (comptes existants) */
+.ll{margin-top:8px}
+.ll>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:.85rem;font-weight:600;color:var(--accent-d);padding:5px 12px;border-radius:999px;background:var(--accent-l)}
+.ll>summary::-webkit-details-marker{display:none}.ll>summary .ic{width:14px;height:14px}
+.ll[open]>summary{margin-bottom:8px}
+.ll-form{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:460px}
+.ll-form p{margin:0}.ll-form>.btn{align-self:flex-start}
+td .ll-form{min-width:280px}

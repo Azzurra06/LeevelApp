@@ -57,7 +57,8 @@ $hasShared = $s['shared_message'] || $s['shared_strengths'] || $s['shared_to_wor
     <div class="editable ed-sep">
       <div class="ed-head"><h3>Coordonnées de l'élève</h3><?= $editBtn ?></div>
       <dl class="fields view"><div><dt>Téléphone</dt><dd><?= $tel($s['student_phone'] ?? null) ?></dd></div><div><dt>E-mail</dt><dd><?= $mail($s['student_email'] ?? null) ?></dd></div>
-        <div class="wide"><dt>Compte leevel.app</dt><dd><?= $studentU ? '<code>' . e($studentU['username']) . '</code>' : '<span class="muted">Pas de compte élève</span> · <a href="' . e(url('t_users')) . '">Créer</a>' ?></dd></div></dl>
+        <div class="wide"><dt>Compte leevel.app</dt><dd><?= $studentU ? '<code>' . e($studentU['username']) . '</code>' : '<span class="muted">Pas de compte élève</span> · <a href="' . e(url('t_users')) . '">Créer</a>' ?>
+          <?php if ($studentU && ($studentU['is_active'] ?? 1)) { $llUser = $studentU; $llBack = 't_student'; $llSid = (int)$s['id']; require __DIR__ . '/_login_link.php'; } ?></dd></div></dl>
       <form method="post" action="<?= e(url('t_contacts')) ?>" class="stack edit-form"><?= $hidden() ?><input type="hidden" name="back" value="t_student"><input type="hidden" name="who" value="student">
         <div class="form-grid"><label>Téléphone<input type="tel" name="student_phone" value="<?= e($s['student_phone'] ?? '') ?>" maxlength="30" autocomplete="off"></label>
         <label>E-mail<input type="email" name="student_email" value="<?= e($s['student_email'] ?? '') ?>" maxlength="120" autocomplete="off"></label></div>
@@ -121,6 +122,7 @@ $hasShared = $s['shared_message'] || $s['shared_strengths'] || $s['shared_to_wor
   <div class="card tone-blue editable">
     <div class="ed-head"><h2><?= icon('users') ?> Famille</h2><?= $editBtn ?></div>
     <p class="fam-name view"><strong><?= $parentU ? e($parentU['display_name']) : 'Parent' ?></strong><?php if ($parentU): ?> · <code><?= e($parentU['username']) ?></code><?php else: ?> · <span class="muted">pas de compte parent</span><?php endif ?></p>
+    <?php if ($parentU && ($parentU['is_active'] ?? 1)): ?><div class="view"><?php $llUser = $parentU; $llBack = 't_student'; $llSid = (int)$s['id']; require __DIR__ . '/_login_link.php'; ?></div><?php endif ?>
     <dl class="fields view">
       <div><dt>Téléphone</dt><dd><?= $tel($s['parent_phone'] ?? null) ?></dd></div>
       <div><dt>E-mail</dt><dd><?= $mail($s['parent_email'] ?? null) ?></dd></div>

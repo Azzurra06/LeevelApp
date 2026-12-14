@@ -56,7 +56,8 @@
   <?php foreach ($f['users'] as $x): ?><tr><td><?= e($x['display_name']) ?></td><td><code><?= e($x['username']) ?></code></td><td><?= e(ROLE_LABELS[$x['role']]) ?><?= $x['is_active'] ? '' : ' <span class="badge err">désactivé</span>' ?></td><td><?= e(fdate($x['last_login_at'], 'd/m/Y H:i')) ?></td>
     <td><?php if ($x['role'] !== 'tutor'): ?><form method="post" action="<?= e(url('t_user_update')) ?>" class="row"><?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int)$x['id'] ?>">
       <input type="password" name="password" placeholder="Nouveau mot de passe" minlength="10" autocomplete="new-password" aria-label="Nouveau mot de passe"><button class="btn soft sm">Définir</button>
-      <button class="btn ghost sm" name="toggle_active" value="1"><?= $x['is_active'] ? 'Désactiver' : 'Activer' ?></button></form><?php endif ?></td></tr><?php endforeach ?>
+      <button class="btn ghost sm" name="toggle_active" value="1"><?= $x['is_active'] ? 'Désactiver' : 'Activer' ?></button></form>
+      <?php if ($x['is_active']) { $llUser = $x; $llBack = 't_users'; $llSid = 0; require __DIR__ . '/_login_link.php'; } ?><?php endif ?></td></tr><?php endforeach ?>
   </table></div>
   <?php foreach ($f['students'] as $st):
     $hasParent = (bool)array_filter($f['users'], fn($x) => $x['role'] === 'parent') || (bool)array_filter($f['invites'], fn($x) => $x['role'] === 'parent' && strtotime($x['expires_at']) > time());

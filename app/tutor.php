@@ -145,6 +145,24 @@ function tutor_route(string $r, bool $isPost): never
         }
         redirect('t_users', ['open' => $st['family_id']]);
     }
+    if ($r === 't_login_link' && $isPost) { // renvoyer un lien de connexion à un compte parent / élève existant
+        require_once APP_ROOT . '/app/invitations.php';
+        $target = one('SELECT u.*, a.family_id FROM users u JOIN family_members a ON a.user_id=u.id JOIN family_members b ON b.family_id=a.family_id AND b.user_id=? AND b.member_role="tutor" WHERE u.id=? AND u.role IN ("parent","student")', [$u['id'], post_int('user_id')]);
+        if (!$target) { http_response_code(403); render('error', ['msg' => 'Compte non accessible.']); }
+        $back = post_enum('back', ['t_users' => 1, 't_student' => 1], 't_users');
+        $go = fn() => $back === 't_student' ? redirect('t_student', ['sid' => post_int('sid')]) : redirect('t_users', ['open' => $target['family_id']]);
+        $email = '';
+        if (($_POST['do'] ?? '') === 'email') {
+            $email = trim(post_str('email', 120));
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { flash('Adresse e-mail invalide.', 'err'); $go(); }
+        }
+        if (!$target['is_active']) { flash('Ce compte est désactivé : réactivez-le d\'abord depuis « Familles et dossiers ».', 'err'); $go(); }
+        $res = create_login_link($target, $email, (int)$u['id']);
+        $_SESSION['invite_result'] = [$res];
+        audit('login_link_created', $target['username'], (int)$target['family_id']);
+        flash($email !== '' ? ($res['sent'] ? 'Lien de connexion envoyé à ' . $email . '.' : "L'e-mail n'a pas pu partir : copiez le lien ci-dessous.") : 'Lien de connexion créé : copiez-le ci-dessous.', $email !== '' && !$res['sent'] ? 'warn' : 'ok');
+        $go();
+    }
     if ($r === 't_user_update' && $isPost) {
         $target = one('SELECT u.*, a.family_id FROM users u JOIN family_members a ON a.user_id=u.id JOIN family_members b ON b.family_id=a.family_id AND b.user_id=? WHERE u.id=? AND u.role<>"tutor"', [$u['id'], post_int('user_id')]);
         if (!$target) { http_response_code(403); render('error', ['msg' => 'Compte non accessible.']); }
